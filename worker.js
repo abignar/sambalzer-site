@@ -14,7 +14,7 @@
 //   - Secret ADMIN_KEY (Worker > Settings > Variables and Secrets)
 //   - Optional: Email binding EMAIL for signup notifications (see README)
 
-import { handleShop } from "./shop.js";
+import { handleShop, printPage } from "./shop.js";
 
 const NOTIFY_TO = "sam@sbalzer.com";
 const NOTIFY_FROM = "noreply@notify.sbalzer.com";
@@ -382,6 +382,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
+    if (path === "/print") return printPage(request, env);
     if (path === "/admin") return html(ADMIN_PAGE);
     if (path === "/unsubscribe") return html(UNSUB_PAGE);
 

@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/admin", "/unsubscribe", "/order/*"]
+    "run_worker_first": ["/api/*", "/admin", "/unsubscribe", "/order/*", "/print"]
   },
   // Mailing list storage
   "kv_namespaces": [

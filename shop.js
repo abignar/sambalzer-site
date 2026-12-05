@@ -286,6 +286,36 @@ ${order.region === "pickup" ? `<div style="display:block;margin-top:10px;color:#
 <a class="btn" href="/">Back to sbalzer.com</a>`);
 }
 
+/* ---------------- /print share page ---------------- */
+
+// sbalzer.com/print (or /print?p=<id>): the home page, with link-preview tags
+// for the current print, which the page then opens full screen.
+export async function printPage(request, env) {
+  const url = new URL(request.url);
+  const home = await env.ASSETS.fetch(new Request(url.origin + "/", request));
+  if (!env.SUBSCRIBERS) return home;
+  const prints = (await allPrints(env)).filter((p) => p.active);
+  const want = url.searchParams.get("p");
+  const p = prints.find((x) => x.id === want) || prints[0];
+  if (!p) return home;
+  const title = `${p.title} · Sam Balzer`;
+  const desc = [p.size, p.price ? money(p.price) + " NZD" : "", p.deadline ? "Orders close " + new Date(p.deadline).toLocaleDateString("en-NZ", { day: "numeric", month: "long", timeZone: "Pacific/Auckland" }) : ""].filter(Boolean).join(" · ") + (p.desc ? ". " + p.desc : "");
+  const img = p.images[0] ? SITE + "/api/print-img/" + p.images[0] : "";
+  const link = SITE + "/print" + (want && want === p.id ? "?p=" + p.id : "");
+  const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
+  let rw = new HTMLRewriter()
+    .on("title", { element(e) { e.setInnerContent(title); } })
+    .on('meta[name="description"]', set(desc.slice(0, 300)))
+    .on('meta[property="og:title"]', set(title))
+    .on('meta[property="og:description"]', set(desc.slice(0, 300)))
+    .on('meta[property="og:url"]', set(link))
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", link); } });
+  if (img) rw = rw.on('meta[property="og:image"]', set(img));
+  const res = rw.transform(home);
+  const h = new Headers(res.headers); h.set("cache-control", "no-store");
+  return new Response(res.body, { status: 200, headers: h });
+}
+
 /* ---------------- routes ---------------- */
 
 // Returns a Response for shop routes, or null if the path isn't a shop route.
