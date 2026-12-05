@@ -79,7 +79,7 @@
       const soldOut = p.edition && p.sold >= p.edition;
       top.appendChild(el("span", "pill " + (!p.active ? "" : closed || soldOut ? "s-todo" : "s-done"), !p.active ? "Hidden" : soldOut ? "Sold out" : closed ? "Closed" : "On sale"));
       g.appendChild(top);
-      const bits = [nz(p.price), p.size, p.edition ? `${p.sold} / ${p.edition} sold` : `${p.sold} sold (open edition)`];
+      const bits = [nz(p.price), p.size, p.edition ? `${p.sold} / ${p.edition} sold` : `${p.sold} sold (${p.deadline ? "timed" : "open"} edition)`];
       if (p.held) bits.push(`${p.held} at checkout now`);
       if (p.deadline) bits.push(left(p.deadline));
       g.appendChild(el("div", "meta", bits.filter(Boolean).join(" · ")));
@@ -141,13 +141,14 @@
     const paper = field(two, "Paper / details", inp("p-paper", EDIT.paper, { maxLength: 200, placeholder: "e.g. Giclée on Hahnemühle cotton rag, signed & numbered" }));
     const two2 = el("div", "two"); f.appendChild(two2);
     const price = field(two2, "Price (NZD, each)", inp("p-price", dollars(EDIT.price), { inputMode: "decimal", placeholder: "e.g. 120", required: true }));
-    const edition = field(two2, "Edition size", inp("p-edition", EDIT.edition || "", { inputMode: "numeric", placeholder: "e.g. 50" }), "Leave blank for an open edition (no limit).");
+    const edition = field(two2, "Edition size", inp("p-edition", EDIT.edition || "", { inputMode: "numeric", placeholder: "e.g. 50" }), "Leave blank for no cap. With a deadline it shows as a limited timed edition.");
     const deadline = field(f, "Orders close (NZ time)", inp("p-deadline", localInput(EDIT.deadline), { type: "datetime-local" }), "Leave blank for no deadline. The website shows a countdown and stops orders at this time.");
 
     f.appendChild(el("label", "", "Shipping (NZD, per order)"));
     const three = el("div", "three"); f.appendChild(three);
     const ship = {};
     for (const [r, lab] of Object.entries(SHOP.regions)) {
+      if (r === "pickup") continue;
       const w = el("div");
       ship[r] = inp("s-" + r, dollars(EDIT.ship[r]), { inputMode: "decimal", placeholder: "0" });
       const cb = el("input"); cb.type = "checkbox"; cb.checked = !EDIT.noShip?.[r]; cb.id = "sx-" + r;
@@ -158,6 +159,8 @@
     const extraW = el("div"); const el2 = el("label", "chk", "Each extra print"); el2.style.marginTop = "0"; extraW.appendChild(el2);
     const extra = inp("s-extra", dollars(EDIT.ship.extra), { inputMode: "decimal", placeholder: "0" }); extraW.appendChild(extra); three.appendChild(extraW);
     f.appendChild(el("div", "hint", "Untick a region to not ship there. “Each extra print” is added when someone orders more than one."));
+    const puW = el("label", "chk"); const pu = el("input"); pu.type = "checkbox"; pu.id = "sx-pickup"; pu.checked = p ? !EDIT.noShip?.pickup : false;
+    puW.append(pu, document.createTextNode("Offer free pickup in Wellington")); f.appendChild(puW);
 
     const actW = el("label", "chk"); const act = el("input"); act.type = "checkbox"; act.checked = EDIT.active; actW.append(act, document.createTextNode("Show on the website")); f.appendChild(actW);
 
@@ -181,7 +184,7 @@
         id: p?.id, title: title.value, desc: desc.value, size: size.value, paper: paper.value,
         price: price.value, edition: edition.value, deadline: deadline.value ? new Date(deadline.value).toISOString() : "",
         ship: Object.fromEntries([...Object.keys(ship).map((r) => [r, ship[r].value]), ["extra", extra.value]]),
-        noShip: Object.fromEntries(Object.keys(ship).map((r) => [r, !$("sx-" + r).checked])),
+        noShip: Object.fromEntries([...Object.keys(ship), "pickup"].map((r) => [r, !$("sx-" + r).checked])),
         images: EDIT.images, active: act.checked, sort: EDIT.sort,
       };
       save.disabled = true; msg.textContent = "Saving…";
@@ -209,7 +212,7 @@
     renderOrders();
   }
 
-  const addrText = (o) => { const a = o.address || {}; return [o.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(" "), a.country].filter(Boolean).join("\n"); };
+  const addrText = (o) => { if (o.region === "pickup") return [o.name, "Pickup in Wellington"].filter(Boolean).join("\n"); const a = o.address || {}; return [o.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(" "), a.country].filter(Boolean).join("\n"); };
 
   function renderOrders() {
     const s = $("t-orders"); s.innerHTML = "";

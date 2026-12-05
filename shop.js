@@ -18,6 +18,7 @@ const HOLD_SECONDS = 31 * 60; // checkout sessions expire after 30 minutes
 const MAX_IMG_BYTES = 4 * 1024 * 1024;
 
 export const REGIONS = {
+  pickup: { label: "Pickup in Wellington", countries: null },
   nz: { label: "New Zealand", countries: ["NZ"] },
   au: { label: "Australia", countries: ["AU"] },
   world: {
@@ -108,12 +109,15 @@ function cleanPrint(input, existing) {
   p.edition = Math.max(0, Math.min(100000, parseInt(input.edition, 10) || 0)); // 0 = open edition
   p.deadline = input.deadline && !Number.isNaN(Date.parse(input.deadline)) ? new Date(input.deadline).toISOString() : "";
   p.ship = {
+    pickup: 0,
     nz: cents(input.ship?.nz),
     au: cents(input.ship?.au),
     world: cents(input.ship?.world),
     extra: cents(input.ship?.extra),
   };
-  p.noShip = Object.fromEntries(Object.keys(REGIONS).map((r) => [r, Boolean(input.noShip?.[r])]));
+  // Pickup is off unless ticked; posting regions are on unless unticked.
+  p.noShip = Object.fromEntries(Object.keys(REGIONS).map((r) => [r, r === "pickup" ? input.noShip?.[r] !== false : Boolean(input.noShip?.[r])]));
+  p.ship.pickup = 0;
   p.images = Array.isArray(input.images) ? input.images.filter((x) => /^[a-z0-9]{6,20}$/.test(x)).slice(0, 12) : [];
   p.active = Boolean(input.active);
   p.sort = Number.isFinite(+input.sort) ? +input.sort : 0;
@@ -274,9 +278,9 @@ async function thanksPage(env, sid) {
 <p>A receipt is on its way to ${esc(order.email)}. Sam will be in touch when your print ships.</p>
 <div class="box">
 <div><span>${esc(order.title)}${order.size ? " — " + esc(order.size) : ""} × ${order.qty}</span><b>${order.subtotal != null ? money(order.subtotal) : ""}</b></div>
-<div><span>Shipping</span><b>${order.shipping != null ? money(order.shipping) : ""}</b></div>
+<div><span>${order.region === "pickup" ? "Pickup in Wellington" : "Shipping"}</span><b>${order.region === "pickup" ? "Free" : order.shipping != null ? money(order.shipping) : ""}</b></div>
 <div><span>Total</span><b>${order.total != null ? money(order.total) + " NZD" : ""}</b></div>
-${addr ? `<div style="display:block;margin-top:10px;color:#5f5c56">Shipping to ${esc(order.name)}, ${addr}</div>` : ""}
+${order.region === "pickup" ? `<div style="display:block;margin-top:10px;color:#5f5c56">Sam will email you to arrange pickup once the edition closes.</div>` : addr ? `<div style="display:block;margin-top:10px;color:#5f5c56">Shipping to ${esc(order.name)}, ${addr}</div>` : ""}
 </div>
 <p>Questions? Email <a href="mailto:sam@sbalzer.com">sam@sbalzer.com</a>.</p>
 <a class="btn" href="/">Back to sbalzer.com</a>`);
@@ -333,7 +337,8 @@ export async function handleShop(request, env, path, isAdmin, denied) {
       ? new Date(p.deadline).toLocaleDateString("en-NZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Pacific/Auckland" })
       : "";
     const notes = [];
-    if (closes) notes.push(`Prints are made after the edition closes on ${closes}, then posted.`);
+    if (region === "pickup") notes.push(`Pickup in Wellington${closes ? " once the edition closes on " + closes : ""}. Sam will email you to arrange a time.`);
+    else if (closes) notes.push(`Prints are numbered after the edition closes on ${closes}, then posted.`);
     if (region === "world" || region === "au") notes.push("Any import duties or taxes in your country are paid by you on delivery.");
     const expires = Math.floor(Date.now() / 1000) + 30 * 60 + 30;
 
@@ -359,16 +364,16 @@ export async function handleShop(request, env, path, isAdmin, denied) {
           unit_amount: p.price,
           product_data: {
             name: `${p.title} (print)`,
-            description: [p.size, p.paper, p.edition ? `Limited edition of ${p.edition}` : "Open edition"].filter(Boolean).join(" · ").slice(0, 500) || undefined,
+            description: [p.size, p.paper, p.edition ? `Limited edition of ${p.edition}` : p.deadline ? "Timed limited edition, numbered" : "Open edition"].filter(Boolean).join(" · ").slice(0, 500) || undefined,
             images: p.images[0] ? [SITE + "/api/print-img/" + p.images[0]] : undefined,
           },
         },
       }],
-      shipping_address_collection: { allowed_countries: REGIONS[region].countries },
-      shipping_options: [{
+      shipping_address_collection: REGIONS[region].countries ? { allowed_countries: REGIONS[region].countries } : undefined,
+      shipping_options: region === "pickup" ? undefined : [{
         shipping_rate_data: {
           type: "fixed_amount",
-          display_name: `Tracked post: ${REGIONS[region].label}`,
+          display_name: region === "pickup" ? "Pickup in Wellington" : `Tracked post: ${REGIONS[region].label}`,
           fixed_amount: { amount: shipCents, currency: CURRENCY },
         },
       }],

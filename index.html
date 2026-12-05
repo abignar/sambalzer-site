@@ -449,7 +449,7 @@ const filters=document.getElementById("filters");
  function state(p){if(p.soldOut||p.remaining===0)return"sold";if(p.closed||(p.deadline&&Date.parse(p.deadline)<=Date.now()))return"closed";
   if(!DATA.shopOpen||!Object.keys(p.ship).length)return"soon";return"open"}
  function edLine(p){const st=state(p),bits=[];
-  bits.push(p.edition?`Edition of ${p.edition}`+(st==="open"&&p.remaining!=null?` · ${p.remaining} left`:""):"Open edition");
+  bits.push(p.edition?`Edition of ${p.edition}`+(st==="open"&&p.remaining!=null?` · ${p.remaining} left`:""):p.deadline?"Limited timed edition":"Open edition");
   if(st==="sold")bits.push("Sold out");else if(st==="closed")bits.push("Orders closed");
   else if(p.deadline){const c=countdown(p.deadline);if(c)bits.push(`Closes in <span class="cd">${c}</span>`)}
   return bits.join(" · ")}
@@ -472,16 +472,17 @@ const filters=document.getElementById("filters");
 
  const q=document.getElementById("pdQty"),rg=document.getElementById("pdRegion"),sum=document.getElementById("pdSum"),go=document.getElementById("pdGo"),msg=document.getElementById("pdMsg");
  function total(){const p=cur,n=+q.value,r=rg.value,ship=(p.ship[r]||0)+(p.shipExtra||0)*(n-1);
-  sum.innerHTML=`<div><span>Print × ${n}</span><span>${nzd(p.price*n)}</span></div><div><span>Shipping (${esc(DATA.regions[r])})</span><span>${ship?nzd(ship):"Free"}</span></div><div class="tot"><span>Total</span><span>${nzd(p.price*n+ship)} NZD</span></div>`;
-  const notes=["You'll pay securely with Stripe and enter your delivery address on the next page."];
-  if(cur.deadline)notes.push(`Prints are made after orders close (${esc(closeDate(cur.deadline))}), then posted.`);
-  if(r!=="nz")notes.push("Any import duties or taxes in your country are paid on delivery.");
+  sum.innerHTML=`<div><span>Print × ${n}</span><span>${nzd(p.price*n)}</span></div><div><span>${r==="pickup"?"Pickup in Wellington":"Shipping ("+esc(DATA.regions[r])+")"}</span><span>${ship?nzd(ship):"Free"}</span></div><div class="tot"><span>Total</span><span>${nzd(p.price*n+ship)} NZD</span></div>`;
+  const notes=[r==="pickup"?"You'll pay securely with Stripe on the next page.":"You'll pay securely with Stripe and enter your delivery address on the next page."];
+  if(r==="pickup")notes.push(`Pickup in Wellington${cur.deadline?" once orders close ("+esc(closeDate(cur.deadline))+")":""}. Sam will email you to arrange a time.`);
+  else if(cur.deadline)notes.push(`Prints are sent out after orders close (${esc(closeDate(cur.deadline))}).`);
+  if(r==="au"||r==="world")notes.push("Any import duties or taxes in your country are paid on delivery.");
   document.getElementById("pdNote").textContent=notes.join(" ")}
  function openOrder(p){cur=p;msg.textContent="";go.disabled=false;go.textContent="Continue to payment";
   document.getElementById("pdImg").src=p.images[0]||"";document.getElementById("pdTitle").textContent=p.title;
   document.getElementById("pdSub").textContent=[p.size,nzd(p.price)+" each"].filter(Boolean).join(" · ");
   const max=Math.max(1,Math.min(5,p.remaining??5));q.innerHTML="";for(let i=1;i<=max;i++)q.add(new Option(i,i));
-  rg.innerHTML="";Object.keys(p.ship).forEach(r=>rg.add(new Option(DATA.regions[r],r)));
+  rg.innerHTML="";const rs=Object.keys(p.ship);rs.sort((a,b)=>(a==="pickup")-(b==="pickup"));rs.forEach(r=>rg.add(new Option(DATA.regions[r]+(r==="pickup"?" (free)":""),r)));
   q.onchange=rg.onchange=total;total();dlg.showModal()}
  go.onclick=async()=>{go.disabled=true;go.textContent="One moment…";msg.textContent="";
   try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({printId:cur.id,qty:+q.value,region:rg.value})});
