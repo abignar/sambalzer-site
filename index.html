@@ -102,6 +102,36 @@
   .pop a.pop-go{display:inline-block;padding:11px 22px;background:var(--ink);color:var(--bg);letter-spacing:.12em;font-size:12px;font-weight:500}
   .pop button.pop-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;background:none;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
   @media (prefers-reduced-motion:reduce){.pop{transition:none}}
+  .prints{margin-bottom:clamp(44px,6vw,80px);scroll-margin-top:90px}
+  .prints-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .pnav{display:flex;gap:6px}
+  .pnav button{width:38px;height:38px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer;border-radius:50%}
+  .pnav button:hover{border-color:var(--ink)}
+  .ptrack{display:flex;gap:clamp(18px,2.6vw,36px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+  .ptrack::-webkit-scrollbar{display:none}
+  .pcard{flex:0 0 clamp(250px,27vw,360px);scroll-snap-align:start;margin:0}
+  .pcard .frame{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;padding:8%;cursor:zoom-in}
+  .pcard .frame img{width:auto;max-width:100%;max-height:100%;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+  .pcard .meta{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .pcard .meta b{font-weight:500;color:var(--ink)}
+  .pcard .ed{margin-top:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pcard .ed .cd{color:var(--ink)}
+  .pcard .order{margin-top:12px;font:inherit;padding:11px 22px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;letter-spacing:.12em;font-size:12px;font-weight:500}
+  .pcard .order:disabled{background:none;color:var(--muted);border-color:var(--line);cursor:default}
+  .pd{margin:auto;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:26px;width:min(440px,calc(100vw - 32px));font:inherit}
+  .pd::backdrop{background:rgba(20,20,20,.35)}
+  .pd-x{position:absolute;top:8px;right:8px}.pd-x button{width:36px;height:36px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink)}
+  .pd-top{display:flex;gap:14px;align-items:center;margin-bottom:18px;padding-right:24px}
+  .pd-top img{width:64px;height:80px;object-fit:cover;flex:none}
+  .pd-top b{display:block;font-weight:500;font-size:17px}.pd-top span{font-size:13.5px;color:var(--muted)}
+  .pd-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+  .pd-row select{font:inherit;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:2px;min-width:170px}
+  .pd-sum{border-top:1px solid var(--ink);margin-top:6px;padding-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+  .pd-sum div{display:flex;justify-content:space-between;padding:3px 0}.pd-sum .tot{font-weight:500;font-size:16px;padding-top:8px}
+  .pd-note{font-size:13px;color:var(--muted);margin:14px 0 18px;line-height:1.5}
+  .pd-go{width:100%;font:inherit;padding:14px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;letter-spacing:.12em;font-size:12px;font-weight:500}
+  .pd-go:disabled{opacity:.6;cursor:default}
+  .pd-msg{min-height:1.4em;margin-top:10px;font-size:13.5px}
   /* Grid */
   .grid{columns:3 280px;column-gap:clamp(14px,2vw,28px)}
   .work{break-inside:avoid;margin-bottom:clamp(14px,2vw,28px);cursor:zoom-in}
@@ -173,8 +203,26 @@
     <span class="caps">Available work</span>
     <span class="caps" style="color:var(--muted)">Enquire for details</span>
   </div>
+  <div class="prints" id="prints" hidden>
+    <div class="prints-head">
+      <span class="caps">Prints</span>
+      <span class="pnav"><button type="button" id="pPrev" aria-label="Scroll prints left">&larr;</button><button type="button" id="pNext" aria-label="Scroll prints right">&rarr;</button></span>
+    </div>
+    <div class="ptrack" id="ptrack"></div>
+  </div>
   <div class="avail" id="avail"></div>
 </section>
+
+<dialog class="pd" id="pd" aria-labelledby="pdTitle">
+  <form method="dialog" class="pd-x"><button aria-label="Close">&times;</button></form>
+  <div class="pd-top"><img id="pdImg" alt=""><div><b id="pdTitle"></b><span id="pdSub"></span></div></div>
+  <div class="pd-row"><label for="pdQty">Quantity</label><select id="pdQty"></select></div>
+  <div class="pd-row"><label for="pdRegion">Ship to</label><select id="pdRegion"></select></div>
+  <div class="pd-sum" id="pdSum"></div>
+  <p class="pd-note" id="pdNote"></p>
+  <button type="button" class="pd-go caps" id="pdGo">Continue to payment</button>
+  <p class="pd-msg" id="pdMsg" role="status" aria-live="polite"></p>
+</dialog>
 
 <section id="work">
   <div class="sec-head">
@@ -388,6 +436,66 @@ const filters=document.getElementById("filters");
    else{m.textContent="Sorry, that didn't work. Please email sam@sbalzer.com to join."}}
   catch(err){m.textContent="Sorry, that didn't work. Please email sam@sbalzer.com to join."}
   b.disabled=false;});})();
+
+/* ---------- prints shop ---------- */
+(()=>{const box=document.getElementById("prints"),track=document.getElementById("ptrack"),dlg=document.getElementById("pd");
+ const nzd=c=>"$"+(c/100).toLocaleString("en-NZ",{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ const closeDate=iso=>new Date(iso).toLocaleString("en-NZ",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Pacific/Auckland"});
+ function countdown(iso){const ms=Date.parse(iso)-Date.now();if(ms<=0)return null;
+  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+  return d>0?`${d}d ${h}h ${m}m`:`${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`}
+ let DATA=null,cur=null;
+ function state(p){if(p.soldOut||p.remaining===0)return"sold";if(p.closed||(p.deadline&&Date.parse(p.deadline)<=Date.now()))return"closed";
+  if(!DATA.shopOpen||!Object.keys(p.ship).length)return"soon";return"open"}
+ function edLine(p){const st=state(p),bits=[];
+  bits.push(p.edition?`Edition of ${p.edition}`+(st==="open"&&p.remaining!=null?` · ${p.remaining} left`:""):"Open edition");
+  if(st==="sold")bits.push("Sold out");else if(st==="closed")bits.push("Orders closed");
+  else if(p.deadline){const c=countdown(p.deadline);if(c)bits.push(`Closes in <span class="cd">${c}</span>`)}
+  return bits.join(" · ")}
+ function render(){track.innerHTML="";
+  DATA.prints.forEach(p=>{const f=document.createElement("figure");f.className="pcard";const st=state(p);
+   const img=p.images[0]||"";
+   f.innerHTML=`<div class="frame">${img?`<img loading="lazy" src="${img}" alt="${esc(p.title)} print">`:""}</div>
+    <figcaption class="meta"><span><b>${esc(p.title)}</b>${p.size?"<br>"+esc(p.size):""}${p.paper?"<br>"+esc(p.paper):""}</span><span>${nzd(p.price)}</span></figcaption>
+    <div class="ed">${edLine(p)}</div>
+    <button type="button" class="order caps"${st==="open"?"":" disabled"}>${st==="open"?"Order":st==="sold"?"Sold out":st==="closed"?"Orders closed":"Coming soon"}</button>`;
+   if(img)f.querySelector(".frame").onclick=()=>openList(p.images,{title:p.title+" (print)",year:"",medium:p.size,size:p.paper});
+   f.querySelector(".order").onclick=()=>openOrder(p);
+   p._ed=f.querySelector(".ed");p._btn=f.querySelector(".order");track.appendChild(f)});
+  const scroll=d=>track.scrollBy({left:d*(track.querySelector(".pcard")?.offsetWidth||300),behavior:"smooth"});
+  document.getElementById("pPrev").onclick=()=>scroll(-1);document.getElementById("pNext").onclick=()=>scroll(1);
+  const nav=document.querySelector(".pnav");const fit=()=>{nav.style.visibility=track.scrollWidth>track.clientWidth+4?"visible":"hidden"};fit();addEventListener("resize",fit);
+  box.hidden=false}
+ setInterval(()=>{if(!DATA)return;DATA.prints.forEach(p=>{if(!p._ed)return;const before=p._btn.disabled;p._ed.innerHTML=edLine(p);
+  if(state(p)!=="open"&&!before){p._btn.disabled=true;p._btn.textContent="Orders closed"}})},1000);
+
+ const q=document.getElementById("pdQty"),rg=document.getElementById("pdRegion"),sum=document.getElementById("pdSum"),go=document.getElementById("pdGo"),msg=document.getElementById("pdMsg");
+ function total(){const p=cur,n=+q.value,r=rg.value,ship=(p.ship[r]||0)+(p.shipExtra||0)*(n-1);
+  sum.innerHTML=`<div><span>Print × ${n}</span><span>${nzd(p.price*n)}</span></div><div><span>Shipping (${esc(DATA.regions[r])})</span><span>${ship?nzd(ship):"Free"}</span></div><div class="tot"><span>Total</span><span>${nzd(p.price*n+ship)} NZD</span></div>`;
+  const notes=["You'll pay securely with Stripe and enter your delivery address on the next page."];
+  if(cur.deadline)notes.push(`Prints are made after orders close (${esc(closeDate(cur.deadline))}), then posted.`);
+  if(r!=="nz")notes.push("Any import duties or taxes in your country are paid on delivery.");
+  document.getElementById("pdNote").textContent=notes.join(" ")}
+ function openOrder(p){cur=p;msg.textContent="";go.disabled=false;go.textContent="Continue to payment";
+  document.getElementById("pdImg").src=p.images[0]||"";document.getElementById("pdTitle").textContent=p.title;
+  document.getElementById("pdSub").textContent=[p.size,nzd(p.price)+" each"].filter(Boolean).join(" · ");
+  const max=Math.max(1,Math.min(5,p.remaining??5));q.innerHTML="";for(let i=1;i<=max;i++)q.add(new Option(i,i));
+  rg.innerHTML="";Object.keys(p.ship).forEach(r=>rg.add(new Option(DATA.regions[r],r)));
+  q.onchange=rg.onchange=total;total();dlg.showModal()}
+ go.onclick=async()=>{go.disabled=true;go.textContent="One moment…";msg.textContent="";
+  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({printId:cur.id,qty:+q.value,region:rg.value})});
+   const d=await r.json().catch(()=>({}));
+   if(r.ok&&d.url){location.href=d.url;return}
+   msg.textContent=d.error==="sold_out"?"Sorry, this edition has just sold out.":d.error==="not_enough"?`Sorry, only ${d.remaining} left. Please choose a smaller quantity.`:
+    d.error==="closed"?"Sorry, orders for this edition have closed.":"Sorry, something went wrong. Please try again, or email sam@sbalzer.com."}
+  catch(e){msg.textContent="Sorry, something went wrong. Please try again, or email sam@sbalzer.com."}
+  go.disabled=false;go.textContent="Continue to payment"};
+ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+ const load=()=>fetch("/api/prints").then(r=>r.ok?r.json():null).then(d=>{if(d&&d.prints&&d.prints.length){DATA=d;render();
+   if(location.hash==="#prints")box.scrollIntoView()}}).catch(()=>{});
+ ("requestIdleCallback" in window)?requestIdleCallback(load,{timeout:1500}):setTimeout(load,300);
+ addEventListener("pageshow",e=>{if(e.persisted&&DATA){go.disabled=false;go.textContent="Continue to payment"}});})();
 
 /* ---------- mailing list pop-up: once per visitor, after 25s or half-way down ---------- */
 (()=>{const P=document.getElementById("pop"),X=document.getElementById("popX"),G=document.getElementById("popGo"),S=document.getElementById("mailing-list");

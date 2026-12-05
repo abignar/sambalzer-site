@@ -14,6 +14,8 @@
 //   - Secret ADMIN_KEY (Worker > Settings > Variables and Secrets)
 //   - Optional: Email binding EMAIL for signup notifications (see README)
 
+import { handleShop } from "./shop.js";
+
 const NOTIFY_TO = "sam@sbalzer.com";
 const NOTIFY_FROM = "noreply@notify.sbalzer.com";
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
@@ -250,8 +252,9 @@ async function start(){
 }
 function tab(name){
   document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===name));
-  $("t-paint").hidden=name!=="paint";$("t-list").hidden=name!=="list";
+  document.querySelectorAll("#app > section").forEach(x=>x.hidden=x.id!=="t-"+name);
   if(name==="list")loadList();
+  if(window.onTab)window.onTab(name);
 }
 document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
@@ -338,7 +341,7 @@ $("csv").onclick=()=>{const csv="email,joined\\n"+LIST.map(s=>s.email+","+s.join
   a.download="sbalzer-mailing-list.csv";a.click()};
 $("out").onclick=()=>{sessionStorage.removeItem("ak");location.reload()};
 if(KEY)start();
-</script></main></body></html>`;
+</script><script src="/admin-shop.js"></script></main></body></html>`;
 
 const UNSUB_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -382,8 +385,11 @@ export default {
     if (path === "/admin") return html(ADMIN_PAGE);
     if (path === "/unsubscribe") return html(UNSUB_PAGE);
 
-    if (path.startsWith("/api/")) {
+    if (path.startsWith("/api/") || path.startsWith("/order/")) {
       if (!env.SUBSCRIBERS) return json({ ok: false, error: "not_configured" }, 503);
+
+      const shop = await handleShop(request, env, path, isAdmin(request, env), () => denied(env));
+      if (shop) return shop;
 
       if (path === "/api/subscribe" && request.method === "POST") {
         const body = await readBody(request);

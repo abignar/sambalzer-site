@@ -4,3 +4,5 @@ wrangler.jsonc
 .gitignore
 .assetsignore
 worker.js
+shop.js
+STRIPE_INTEGRATION_TODO.md
