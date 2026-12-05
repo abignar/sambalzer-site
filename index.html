@@ -105,25 +105,50 @@
   .avail .pcard{cursor:pointer}
   .avail .pcard .ed{margin-top:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .avail .pcard .ed .cd{color:var(--ink)}
-  .pd-head{padding-right:30px;margin-bottom:14px}
-  .pd-head b{display:block;font-weight:500;font-size:18px;line-height:1.3}
-  .pd-head span{display:block;font-size:13.5px;color:var(--muted)}
-  .pd-head .pd-ed{color:var(--ink);font-variant-numeric:tabular-nums}
-  .pd-imgs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
-  .pd-imgs button{flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in}
-  .pd-imgs img{height:92px;width:auto;display:block}
-  .pd-desc{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0 0 14px}
-  .pd{margin:auto;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:26px;width:min(440px,calc(100vw - 32px));font:inherit}
-  .pd::backdrop{background:rgba(20,20,20,.35)}
-  .pd-x{position:absolute;top:8px;right:8px}.pd-x button{width:36px;height:36px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink)}
-  .pd-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
-  .pd-row select{font:inherit;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:2px;min-width:170px}
-  .pd-sum{border-top:1px solid var(--ink);margin-top:6px;padding-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
-  .pd-sum div{display:flex;justify-content:space-between;padding:3px 0}.pd-sum .tot{font-weight:500;font-size:16px;padding-top:8px}
-  .pd-note{font-size:13px;color:var(--muted);margin:14px 0 18px;line-height:1.5}
-  .pd-go{width:100%;font:inherit;padding:14px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;letter-spacing:.12em;font-size:12px;font-weight:500}
+  .pd{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);font:inherit;overflow-y:auto;overscroll-behavior:contain}
+  .pd::backdrop{background:rgba(242,240,235,.6)}
+  .pd[open]{animation:pdIn .3s ease}
+  @keyframes pdIn{from{opacity:0}to{opacity:1}}
+  .pd-x{position:fixed;top:14px;right:16px;z-index:3}.pd-x button{width:44px;height:44px;border:0;background:none;font-size:30px;cursor:pointer;color:var(--ink)}
+  .pd-stage{position:relative;height:min(56vh,680px);min-height:300px;overflow:hidden;touch-action:pan-y;user-select:none}
+  .pd-slides{position:absolute;inset:28px 0 34px}
+  .pd-slide{position:absolute;left:50%;top:50%;height:100%;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .5s,filter .5s;pointer-events:none}
+  .pd-slide img{max-height:100%;max-width:46vw;width:auto;height:auto;display:block;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+  .pd-slide.cur{transform:translate(-50%,-50%) scale(1);opacity:1;z-index:2;pointer-events:auto;cursor:zoom-in}
+  .pd-slide.prev{transform:translate(calc(-50% - 34vw),-50%) scale(.62);opacity:.55;z-index:1;pointer-events:auto;cursor:pointer;filter:saturate(.8)}
+  .pd-slide.next{transform:translate(calc(-50% + 34vw),-50%) scale(.62);opacity:.55;z-index:1;pointer-events:auto;cursor:pointer;filter:saturate(.8)}
+  .pd-slide.prev:hover,.pd-slide.next:hover{opacity:.8}
+  .pd-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(242,240,235,.85);color:var(--ink);font-size:18px;cursor:pointer}
+  .pd-arrow:hover{border-color:var(--ink)}
+  .pd-prev{left:clamp(10px,3vw,40px)}.pd-next{right:clamp(10px,3vw,40px)}
+  .pd-count{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.12em;color:var(--muted)}
+  .pd-panel{max-width:1120px;margin:0 auto 40px;padding:28px clamp(18px,3vw,36px) 30px;border-top:1px solid var(--ink);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,64px)}
+  .pd-head{margin-bottom:14px}
+  .pd-head b{display:block;font-weight:500;font-size:clamp(19px,1.8vw,24px);line-height:1.25;margin-bottom:6px}
+  .pd-head > span{display:block;font-size:13.5px;color:var(--muted)}
+  .pd-head .pd-ed{color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+  .pd-desc{font-size:14.5px;line-height:1.6;color:#4a4842;margin:0}
+  .pd-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .pd-row:first-child{padding-top:0}
+  .pd-row select{font:inherit;padding:9px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:2px;min-width:180px}
+  .pd-sum{margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}
+  .pd-sum div{display:flex;justify-content:space-between;padding:3px 0}.pd-sum .tot{font-weight:500;font-size:17px;padding-top:9px;border-top:1px solid var(--ink);margin-top:6px}
+  .pd-note{font-size:13px;color:var(--muted);margin:12px 0 16px;line-height:1.5}
+  .pd-go{width:100%;font:inherit;padding:15px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;letter-spacing:.12em;font-size:12px;font-weight:500}
   .pd-go:disabled{opacity:.6;cursor:default}
-  .pd-msg{min-height:1.4em;margin-top:10px;font-size:13.5px}
+  .pd-msg{min-height:1.2em;margin:8px 0 0;font-size:13.5px}
+  @media (max-width:760px){
+    .pd-stage{height:52vh;min-height:280px}
+    .pd-slides{inset:56px 0 30px}
+    .pd-slide img{max-width:72vw}
+    .pd-slide.prev{transform:translate(calc(-50% - 52vw),-50%) scale(.7)}
+    .pd-slide.next{transform:translate(calc(-50% + 52vw),-50%) scale(.7)}
+    .pd-arrow{display:none}
+    .pd-panel{grid-template-columns:1fr;gap:22px;padding:22px 18px 0;margin-bottom:0}
+    .pd-row select{min-width:96px;max-width:62%}
+    .pd-cta{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom));margin:0 -18px;padding-left:18px;padding-right:18px;border-top:1px solid var(--line)}
+    .pd-note{margin-bottom:6px}
+  }
   /* Grid */
   .grid{columns:3 280px;column-gap:clamp(14px,2vw,28px)}
   .work{break-inside:avoid;margin-bottom:clamp(14px,2vw,28px);cursor:zoom-in}
@@ -200,15 +225,26 @@
 
 <dialog class="pd" id="pd" aria-labelledby="pdTitle">
   <form method="dialog" class="pd-x"><button aria-label="Close">&times;</button></form>
-  <div class="pd-head"><b id="pdTitle"></b><span id="pdSub"></span><span class="pd-ed" id="pdEd"></span></div>
-  <div class="pd-imgs" id="pdImgs"></div>
-  <p class="pd-desc" id="pdDesc"></p>
-  <div class="pd-row"><label for="pdQty">Quantity</label><select id="pdQty"></select></div>
-  <div class="pd-row"><label for="pdRegion">Ship to</label><select id="pdRegion"></select></div>
-  <div class="pd-sum" id="pdSum"></div>
-  <p class="pd-note" id="pdNote"></p>
-  <button type="button" class="pd-go caps" id="pdGo">Continue to payment</button>
-  <p class="pd-msg" id="pdMsg" role="status" aria-live="polite"></p>
+  <div class="pd-stage" id="pdStage" aria-roledescription="carousel" aria-label="Print photos">
+    <div class="pd-slides" id="pdSlides"></div>
+    <button type="button" class="pd-arrow pd-prev" id="pdPrev" aria-label="Previous photo">&larr;</button>
+    <button type="button" class="pd-arrow pd-next" id="pdNext" aria-label="Next photo">&rarr;</button>
+    <div class="pd-count" id="pdCount" aria-live="polite"></div>
+  </div>
+  <div class="pd-panel">
+    <div class="pd-info">
+      <div class="pd-head"><b id="pdTitle"></b><span id="pdSub"></span><span class="pd-ed" id="pdEd"></span></div>
+      <p class="pd-desc" id="pdDesc"></p>
+    </div>
+    <div class="pd-buy">
+      <div class="pd-row"><label for="pdQty">Quantity</label><select id="pdQty"></select></div>
+      <div class="pd-row"><label for="pdRegion">Ship to</label><select id="pdRegion"></select></div>
+      <div class="pd-sum" id="pdSum"></div>
+      <p class="pd-note" id="pdNote"></p>
+      <div class="pd-cta"><button type="button" class="pd-go caps" id="pdGo">Continue to payment</button>
+      <p class="pd-msg" id="pdMsg" role="status" aria-live="polite"></p></div>
+    </div>
+  </div>
 </dialog>
 
 <section id="work">
@@ -464,12 +500,10 @@ const filters=document.getElementById("filters");
   document.getElementById("pdTitle").textContent=p.title;document.getElementById("pdDesc").textContent=p.desc||"";
   document.getElementById("pdSub").textContent=[p.size,p.paper,nzd(p.price)+" each"].filter(Boolean).join(" · ");
   document.getElementById("pdEd").innerHTML=edLine(p);
-  const strip=document.getElementById("pdImgs");strip.innerHTML="";
-  p.images.forEach((src,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","View photo "+(i+1));
-   b.innerHTML=`<img src="${src}" alt="">`;b.onclick=()=>{dlg.close();openList(p.images.slice(i).concat(p.images.slice(0,i)),{title:p.title,year:"",medium:p.size,size:p.paper})};strip.appendChild(b)});
+  buildCarousel(p);
   const max=Math.max(1,Math.min(5,p.remaining??5));q.innerHTML="";for(let i=1;i<=max;i++)q.add(new Option(i,i));
   rg.innerHTML="";const rs=Object.keys(p.ship);rs.sort((a,b)=>(a==="pickup")-(b==="pickup"));rs.forEach(r=>rg.add(new Option(DATA.regions[r]+(r==="pickup"?" (free)":""),r)));
-  q.onchange=rg.onchange=total;total();dlg.showModal();
+  q.onchange=rg.onchange=total;total();dlg.showModal();dlg.scrollTop=0;document.body.style.overflow="hidden";
   if(state(p)!=="open"){go.disabled=true;go.textContent=edLine(p)}}
  go.onclick=async()=>{go.disabled=true;go.textContent="One moment…";msg.textContent="";
   try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({printId:cur.id,qty:+q.value,region:rg.value})});
@@ -479,7 +513,22 @@ const filters=document.getElementById("filters");
     d.error==="closed"?"Sorry, orders for this edition have closed.":"Sorry, something went wrong. Please try again, or email sam@sbalzer.com."}
   catch(e){msg.textContent="Sorry, something went wrong. Please try again, or email sam@sbalzer.com."}
   go.disabled=false;go.textContent="Continue to payment"};
- dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+ dlg.addEventListener("close",()=>{if(!document.getElementById("lb").classList.contains("open"))document.body.style.overflow=""});
+ /* photo carousel in the order view */
+ const slidesEl=document.getElementById("pdSlides"),countEl=document.getElementById("pdCount");let ci=0,cImgs=[];
+ function buildCarousel(p){cImgs=p.images;ci=0;slidesEl.innerHTML="";
+  cImgs.forEach((src,i)=>{const d=document.createElement("div");d.className="pd-slide";d.innerHTML=`<img src="${src}" alt="${esc(p.title)}, photo ${i+1}" draggable="false">`;
+   d.onclick=()=>{const off=offset(i);if(off===0){dlg.close();openList(cImgs.slice(i).concat(cImgs.slice(0,i)),{title:p.title,year:"",medium:p.size,size:p.paper})}else rotate(off)};slidesEl.appendChild(d)});
+  const multi=cImgs.length>1;document.getElementById("pdPrev").hidden=!multi;document.getElementById("pdNext").hidden=!multi;place()}
+ function offset(i){const n=cImgs.length;let o=((i-ci)%n+n)%n;if(o>n/2)o-=n;return o}
+ function place(){[...slidesEl.children].forEach((el,i)=>{const o=offset(i);el.className="pd-slide"+(o===0?" cur":o===-1?" prev":o===1?" next":"");el.setAttribute("aria-hidden",o===0?"false":"true")});
+  countEl.textContent=cImgs.length>1?`${ci+1} / ${cImgs.length}`:""}
+ function rotate(d){if(cImgs.length<2)return;ci=((ci+d)%cImgs.length+cImgs.length)%cImgs.length;place()}
+ document.getElementById("pdPrev").onclick=()=>rotate(-1);document.getElementById("pdNext").onclick=()=>rotate(1);
+ dlg.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;if(e.key==="ArrowLeft"){rotate(-1);e.preventDefault()}else if(e.key==="ArrowRight"){rotate(1);e.preventDefault()}});
+ {let x0=null,y0=0;const st=document.getElementById("pdStage");
+  st.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  st.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))rotate(dx<0?1:-1)},{passive:true});}
  const load=()=>fetch("/api/prints").then(r=>r.ok?r.json():null).then(d=>{if(d&&d.prints&&d.prints.length){DATA=d;render();
    if(location.hash==="#prints"||location.hash==="#available")document.getElementById("available").scrollIntoView()}}).catch(()=>{});
  ("requestIdleCallback" in window)?requestIdleCallback(load,{timeout:1500}):setTimeout(load,300);
