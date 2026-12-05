@@ -399,8 +399,15 @@ export async function handleShop(request, env, path, isAdmin, denied) {
     if (!env.STRIPE_WEBHOOK_SECRET) return json({ ok: false, error: "no_webhook_secret" }, 503);
     const event = await verifyWebhook(request, env.STRIPE_WEBHOOK_SECRET);
     if (!event) return json({ ok: false, error: "bad_signature" }, 400);
-    const s = event.data?.object;
+    // "Snapshot" events carry the whole Checkout Session; "thin" events only point to it.
+    let s = event.data?.object;
+    const ref = event.related_object;
+    if (!s && ref?.id && /^cs_/.test(ref.id)) s = { id: ref.id, thin: true };
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+      if (s?.thin) {
+        const res = await stripe(env, "GET", "checkout/sessions/" + s.id);
+        s = res.ok ? res.data : null;
+      }
       await recordOrder(env, s);
     } else if (event.type === "checkout.session.expired" && s?.id) {
       await env.SUBSCRIBERS.delete("hold:" + s.id);
