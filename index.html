@@ -105,6 +105,8 @@
   .avail .pcard{cursor:pointer}
   .avail .pcard .ed{margin-top:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .avail .pcard .ed .cd{color:var(--ink)}
+  .avail .pcard .buy{margin-top:12px;font:inherit;padding:11px 30px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;letter-spacing:.12em;font-size:12px;font-weight:500}
+  .avail .pcard .buy:hover{background:none;color:var(--ink)}
   .pd{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);font:inherit;overflow-y:auto;overscroll-behavior:contain}
   .pd::backdrop{background:rgba(242,240,235,.6)}
   .pd[open]{animation:pdIn .3s ease}
@@ -481,11 +483,12 @@ const filters=document.getElementById("filters");
    const img=p.images[0]||"";
    f.innerHTML=`<div class="frame">${img?`<img loading="lazy" src="${img}" alt="${esc(p.title)}">`:""}</div>
     <figcaption class="meta"><span><b>${esc(p.title)}</b>${p.size?"<br>"+esc(p.size):""}</span><span>${nzd(p.price)} NZD</span></figcaption>
-    <div class="ed">${edLine(p)}</div>`;
+    <div class="ed">${edLine(p)}</div>
+    <button type="button" class="buy caps">${state(p)==="open"?"Buy":"View"}</button>`;
    f.tabIndex=0;f.setAttribute("role","button");f.setAttribute("aria-label",`${p.title}, ${nzd(p.price)}. View and order`);
    f.onclick=()=>openOrder(p);f.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openOrder(p)}};
-   p._ed=f.querySelector(".ed");avail.prepend(f)})}
- setInterval(()=>{if(!DATA)return;DATA.prints.forEach(p=>{if(p._ed)p._ed.innerHTML=edLine(p)});
+   p._ed=f.querySelector(".ed");p._buy=f.querySelector(".buy");avail.prepend(f)})}
+ setInterval(()=>{if(!DATA)return;DATA.prints.forEach(p=>{if(p._ed)p._ed.innerHTML=edLine(p);if(p._buy&&state(p)!=="open")p._buy.textContent="View"});
   if(cur&&dlg.open){document.getElementById("pdEd").innerHTML=edLine(cur);if(state(cur)!=="open"){go.disabled=true;go.textContent=edLine(cur)}}},1000);
 
  const q=document.getElementById("pdQty"),rg=document.getElementById("pdRegion"),sum=document.getElementById("pdSum"),go=document.getElementById("pdGo"),msg=document.getElementById("pdMsg");
