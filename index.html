@@ -114,6 +114,8 @@
   .pcard .frame img{width:auto;max-width:100%;max-height:100%;box-shadow:0 10px 30px rgba(0,0,0,.12)}
   .pcard .meta{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:13.5px;color:var(--muted)}
   .pcard .meta b{font-weight:500;color:var(--ink)}
+  .pcard .pdesc{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+  .pd-desc{font-size:13px;line-height:1.5;color:var(--muted);margin:-6px 0 14px}
   .pcard .ed{margin-top:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .pcard .ed .cd{color:var(--ink)}
   .pcard .order{margin-top:12px;font:inherit;padding:11px 22px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;letter-spacing:.12em;font-size:12px;font-weight:500}
@@ -216,6 +218,7 @@
 <dialog class="pd" id="pd" aria-labelledby="pdTitle">
   <form method="dialog" class="pd-x"><button aria-label="Close">&times;</button></form>
   <div class="pd-top"><img id="pdImg" alt=""><div><b id="pdTitle"></b><span id="pdSub"></span></div></div>
+  <p class="pd-desc" id="pdDesc"></p>
   <div class="pd-row"><label for="pdQty">Quantity</label><select id="pdQty"></select></div>
   <div class="pd-row"><label for="pdRegion">Ship to</label><select id="pdRegion"></select></div>
   <div class="pd-sum" id="pdSum"></div>
@@ -458,6 +461,7 @@ const filters=document.getElementById("filters");
    const img=p.images[0]||"";
    f.innerHTML=`<div class="frame">${img?`<img loading="lazy" src="${img}" alt="${esc(p.title)} print">`:""}</div>
     <figcaption class="meta"><span><b>${esc(p.title)}</b>${p.size?"<br>"+esc(p.size):""}${p.paper?"<br>"+esc(p.paper):""}</span><span>${nzd(p.price)}</span></figcaption>
+    ${p.desc?`<p class="pdesc">${esc(p.desc)}</p>`:""}
     <div class="ed">${edLine(p)}</div>
     <button type="button" class="order caps"${st==="open"?"":" disabled"}>${st==="open"?"Order":st==="sold"?"Sold out":st==="closed"?"Orders closed":"Coming soon"}</button>`;
    if(img)f.querySelector(".frame").onclick=()=>openList(p.images,{title:p.title+" (print)",year:"",medium:p.size,size:p.paper});
@@ -479,7 +483,7 @@ const filters=document.getElementById("filters");
   if(r==="au"||r==="world")notes.push("Any import duties or taxes in your country are paid on delivery.");
   document.getElementById("pdNote").textContent=notes.join(" ")}
  function openOrder(p){cur=p;msg.textContent="";go.disabled=false;go.textContent="Continue to payment";
-  document.getElementById("pdImg").src=p.images[0]||"";document.getElementById("pdTitle").textContent=p.title;
+  document.getElementById("pdImg").src=p.images[0]||"";document.getElementById("pdTitle").textContent=p.title;document.getElementById("pdDesc").textContent=p.desc||"";
   document.getElementById("pdSub").textContent=[p.size,nzd(p.price)+" each"].filter(Boolean).join(" · ");
   const max=Math.max(1,Math.min(5,p.remaining??5));q.innerHTML="";for(let i=1;i<=max;i++)q.add(new Option(i,i));
   rg.innerHTML="";const rs=Object.keys(p.ship);rs.sort((a,b)=>(a==="pickup")-(b==="pickup"));rs.forEach(r=>rg.add(new Option(DATA.regions[r]+(r==="pickup"?" (free)":""),r)));
