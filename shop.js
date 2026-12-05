@@ -355,7 +355,7 @@ export async function handleShop(request, env, path, isAdmin, denied) {
       // This order
       mode: "payment",
       success_url: SITE + "/order/thanks?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: SITE + "/#prints",
+      cancel_url: SITE + "/#available",
       expires_at: expires,
       line_items: [{
         quantity: qty,

@@ -63,7 +63,7 @@ Set from Checkout Studio, in [shop.js](shop.js) (`/api/checkout`):
 | integration_identifier | hosted_web_0001 (dropped automatically if not supported) |
 | origin_context | web (dropped automatically if not supported) |
 | success_url | https://sbalzer.com/order/thanks?session_id={CHECKOUT_SESSION_ID} |
-| cancel_url | https://sbalzer.com/#prints |
+| cancel_url | https://sbalzer.com/#available |
 | line_items | built per order from the print's price (price_data, NZD), not fixed Stripe Price IDs |
 
 Also set per order: shipping address collection limited to the chosen region, a fixed shipping
